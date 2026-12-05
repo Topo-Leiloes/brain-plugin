@@ -2,6 +2,8 @@
 
 Marketplace do plugin `brain`: os comandos prontos do Brain com nome curto, como `/brain:conferir-leilao 412` e `/brain:relatorio-leilao 412`, e a skill `brain`, que ensina o Claude a usar as plataformas de leilão da Topo.
 
+O repositório é público porque só traz o texto dos comandos e a skill: nenhum domínio, token ou servidor. Instalar não pede conta no GitHub.
+
 ## Antes de instalar
 
 O plugin não traz o servidor MCP. As ferramentas vêm de um destes, com o nome `brain`:
@@ -47,8 +49,6 @@ O administrador deixa o marketplace e o plugin habilitados para todos nas config
   "enabledPlugins": { "brain@topo-leiloes": true }
 }
 ```
-
-Com o repositório privado, cada pessoa precisa de acesso de leitura a ele no GitHub.
 
 ## Conteúdo
 
