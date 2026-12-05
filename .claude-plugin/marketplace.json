@@ -1,0 +1,16 @@
+{
+  "name": "topo-leiloes",
+  "owner": {
+    "name": "Topo Leilões"
+  },
+  "metadata": {
+    "description": "Plugins da Topo Leilões para o Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "brain",
+      "source": "./plugins/brain",
+      "description": "Comandos prontos do Brain com nome curto (/brain:conferir-leilao e os demais) e a skill brain, para as plataformas de leilão da Topo. As ferramentas vêm do app Brain ou do conector remoto da plataforma."
+    }
+  ]
+}
