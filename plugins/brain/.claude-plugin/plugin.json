@@ -1,6 +1,6 @@
 {
   "name": "brain",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Comandos prontos e a skill do Brain para as plataformas de leilão da Topo. As ferramentas vêm do servidor MCP brain, do app Brain ou do conector remoto da plataforma.",
   "author": {
     "name": "Topo Leilões"

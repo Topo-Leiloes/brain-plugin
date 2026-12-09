@@ -1,6 +1,6 @@
 ---
 name: brain
-description: Use para qualquer pergunta ou tarefa sobre as plataformas de leilão do usuário (Topo) - leilões e praças, lotes, processos, editais, lances, arrematações e vendas, habilitações, clientes e arrematantes, comitentes, leiloeiros, propostas, cobranças, mensagens, formulários de contato do site, documentos, auditório, histórico de alterações, loteamentos e agenda. Ensina a usar as ferramentas do servidor MCP brain e os comandos prontos dele.
+description: Use para qualquer pergunta ou tarefa sobre as plataformas de leilão do usuário (Topo) - leilões e praças, lotes, processos, editais, lances, arrematações e vendas, habilitações, clientes e arrematantes, comitentes, leiloeiros, propostas, cobranças, mensagens, formulários de contato do site, documentos, auditório, histórico de alterações, loteamentos, agenda e licitações do credenciamento com os prazos delas. Ensina a usar as ferramentas do servidor MCP brain e os comandos prontos dele.
 ---
 
 <!-- Gerado do app Brain para o plugin brain do Claude Code. Uma versão nova do plugin substitui este arquivo; mudanças feitas aqui se perdem. -->
@@ -11,7 +11,7 @@ O Brain liga você às plataformas de leilão em que o usuário trabalha, com a 
 
 ## Quando usar
 
-- Toda pergunta sobre leilões, lotes, processos, lances, vendas, clientes, comitentes, cobranças, formulários de contato, documentos, auditório ou agenda da plataforma passa pelo Brain. Sem ele você não tem esses dados: não responda de memória nem invente números.
+- Toda pergunta sobre leilões, lotes, processos, lances, vendas, clientes, comitentes, cobranças, formulários de contato, documentos, auditório, agenda ou licitações da plataforma passa pelo Brain. Sem ele você não tem esses dados: não responda de memória nem invente números.
 - Um pedido de relatório, planilha, conferência, auditoria ou cadastro nessas plataformas também.
 - Se as ferramentas do Brain não aparecerem, diga ao usuário para abrir o app Brain e conectar a plataforma.
 
@@ -21,6 +21,7 @@ O Brain liga você às plataformas de leilão em que o usuário trabalha, com a 
 - Um lote é "lote 12 do leilão 412": ache-o com `lot_search` (`auction_id` e `number`) antes de `lot_get`.
 - CPF, CNPJ, e-mail e telefone só funcionam inteiros em `user_search`.
 - Os formulários da página Contato do site vêm de `contact_form_search` (período `from` inclusivo e `to` exclusivo: os de hoje vão de hoje até amanhã; `total` traz a contagem) e `contact_form_get` (a mensagem inteira e a resposta). Pedem a responsabilidade Formulários de contato e a permissão do painel `gerenciar_form_contato`. Ler não marca o formulário como aberto; responder e excluir ficam no painel.
+- As licitações do credenciamento vêm de `tender_search` (etapa, mês de acompanhamento, UF, leiloeiro, responsável e situação do prazo), `tender_get` (a licitação com prazos, histórico e a lista de documentos) e `tender_deadlines` (os prazos de um período; sem `from` e `to`, os próximos 7 dias, o mesmo período da Visão geral da página Licitações). Pedem a responsabilidade Licitações. Elas não têm página no painel: cite o id e o `links.brain`, que abre a licitação no app Brain.
 - Comece pela busca (`*_search`) e abra o registro (`*_get`) só do que precisar.
 - `platform_current_user` diz quem é o usuário e quais áreas ele abre; uma ferramenta que não aparece é de uma área que ele não tem.
 
@@ -45,6 +46,8 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 | `cadastrar_processo` | Processo a partir da página aberta, de um PDF ou de um texto |
 | `lotear` | Lotes de um loteamento a partir de planilha, documento ou página |
 | `agenda_da_semana` | Pregões e eventos dos próximos 7 dias |
+| `prazos_da_semana` | Prazos das licitações nos próximos 7 dias e os vencidos |
+| `relatorio_mensal_licitacoes` | Licitações de um mês por etapa e resultado, com totais por UF, modalidade e leiloeiro |
 
 ## Conferir um cadastro
 
@@ -70,9 +73,10 @@ O Cortex é outro app, com as mesmas ferramentas (servidor MCP `cortex`), ligado
 - O movimento do dia (relatório diário) conta também os formulários de contato do dia com `contact_form_search` (`from` hoje, `to` amanhã), com o id e o `links.panel` de cada um.
 - Totais, contagens e séries: `analytics_views` e depois `analytics_query`, que calcula na plataforma. Não some páginas de busca na mão.
 - Mais de 200 linhas: `dataset_export` (CSV, XLSX ou JSONL) em vez de paginar. Um relatório ou arquivo pronto vai para o Drive com `drive_save`; avise que o link de download vale 1 hora e funciona sem login.
-- Toda escrita (cadastrar ou alterar processo, leilão, lote, loteamento ou evento, salvar no Drive) pede a aprovação do usuário na janela do Brain. Depois de um salvamento não confirmado, busque antes de tentar de novo.
+- Toda escrita (cadastrar ou alterar processo, leilão, lote, loteamento, evento ou licitação, salvar no Drive) pede a aprovação do usuário na janela do Brain. Depois de um salvamento não confirmado, busque antes de tentar de novo.
 - A situação muda com `auction_status_update` (até 50 leilões: oculto, suspenso, retirado, encerrado e praças realizadas; praça antes da data só com `allow_early_close`, quando o usuário pedir para antecipar) e `lots_status_update` (até 50 lotes de um leilão: status, oculto, destaque e agrupado), numa aprovação. Para "oculte do site os leilões de X", busque todos com `auction_search` e mande numa chamada.
 - Publicar, voltar para rascunho, ativar o reservado, mover para o loteamento, clonar (com ou sem lotes, ou só os não vendidos) e excluir um lote são `auction_publish`, `auction_unpublish`, `auction_activate`, `auction_to_lotting`, `auction_clone` e `lot_delete`, uma aprovação cada. Ficam só no painel: apagar e zerar lances, lance manual, enviar e emitir cobrança, excluir leilão ativado e excluir lotes em massa.
+- Licitações: `tender_create` cadastra uma (órgão e UF obrigatórios; modalidade, objeto e forma de envio pelo nome que a plataforma usa) e `tender_update` altera até 25 numa aprovação, com a versão lida de cada uma: uma licitação salva por outra pessoa no meio volta como `stale`, com os valores atuais. Arquivar e descartar ficam no app, com o motivo.
 - Asteriscos, nomes nulos e o campo `masked` vêm das áreas do usuário: diga isso em vez de adivinhar.
 - `message_search` traz o texto das mensagens do auditório, das notificações e dos e-mails de documento; `document_text` lê o texto de um edital, matrícula ou laudo em PDF (o escaneado volta com `no_text`).
 - Dados bancários, dados do provedor de pagamento, links de pagamento, PIX e o texto dos e-mails de cobrança e das cartas nunca vêm.
