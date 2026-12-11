@@ -43,6 +43,7 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 | `vendas_do_periodo` | Totais de vendas por comitente, categoria e praça |
 | `movimento_do_dia` | Vendas, propostas, habilitações, cadastros e formulários de contato de um dia |
 | `documentos` | Editais, matrículas, avaliações e fotos, com download |
+| `livros_da_junta` | Diário de Leilão, Livro de Conta Corrente e livro talão de um leiloeiro no período |
 | `cadastrar_processo` | Processo a partir da página aberta, de um PDF ou de um texto |
 | `lotear` | Lotes de um loteamento a partir de planilha, documento ou página |
 | `agenda_da_semana` | Pregões e eventos dos próximos 7 dias |
@@ -58,6 +59,17 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 - Veja os anexos (fotos, edital, matrícula, avaliação), a coerência entre lote, leilão e processo, as datas, os campos vazios que costumam ser preenchidos e a ortografia e a gramática do título e da descrição.
 - Para cada problema, traga quem cadastrou ou alterou e quando (`change_search`, que pede a responsabilidade Auditoria).
 - Responda com o que confere e depois os problemas em Erro, Faltando e Verificar, cada um com o valor do cadastro, o do edital e o link para ajustar. Ofereça corrigir os erros, com a aprovação na janela do Brain.
+
+## Livros da Junta
+
+"Gere os livros do leiloeiro para a Junta", "o talão de notas de 2026" e pedidos parecidos seguem o roteiro de `livros_da_junta`, sem alterar nada:
+
+- Ache o cadastro com `auctioneer_search` (nome ou matrícula) e confirme com `auctioneer_get`. Se a pessoa tem mais de uma matrícula, pergunte quais entram: vão juntas em `auctioneer_ids` (até 10), num só livro, como no painel.
+- Peça cada livro com `auctioneer_book`: `diario`, `conta_corrente` ou `talao`, com `from` e `to` (exclusivo, o dia seguinte ao último). É o mesmo arquivo do painel. No app, `folder` guarda numa pasta dentro da pasta de exportação, e `extract` abre o talão com uma pasta por mês e o `indice.xlsx`; no conector remoto cada livro volta como link de 1 hora.
+- Um livro `na_fila` ou `gerando` ainda não ficou pronto: chame `auctioneer_book` de novo com o `id` e, no app, o mesmo `folder` e, no talão, `extract`. `vazio` é o talão sem nota no período. Nos livros em PDF, `extract` é ignorado.
+- As cópias das notas vêm só do talão, nunca de `document_download` nota a nota: as de lote ou leilão excluído não baixam por ele.
+- Resuma com `invoice_search` (notas emitidas e canceladas no período, com o motivo e os totais; com `auctioneer_ids`, por matrícula, pelo `auction.auctioneer_id`, porque cada matrícula numera as próprias notas) e liste onde ficou cada arquivo, com os ids.
+- Avise: o filtro é o cadastro do leiloeiro, não a UF do leilão; o valor líquido é igual ao de venda, porque a plataforma não registra despesas do comitente; nota sem documento ou com o arquivo ausente aparece no `indice.xlsx` do talão.
 
 ## Brain e Cortex juntos
 
