@@ -42,6 +42,7 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 | `cobrancas_em_aberto` | Cobranças vencidas ou pendentes |
 | `habilitacoes_pendentes` | Habilitações aguardando liberação |
 | `dossie_cliente` | Cadastro, pendências, habilitações, lances e mensagens de um cliente |
+| `analisar_cadastro` | Ficha e documentos de um cliente conferidos, com o que falta, diverge e falta verificar |
 | `vendas_do_periodo` | Totais de vendas por comitente, categoria e praça |
 | `movimento_do_dia` | Vendas, propostas, habilitações, cadastros e formulários de contato de um dia |
 | `documentos` | Editais, matrículas, avaliações e fotos, com download |
@@ -61,6 +62,16 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 - Veja os anexos (fotos, edital, matrícula, avaliação), a coerência entre lote, leilão e processo, as datas, os campos vazios que costumam ser preenchidos e a ortografia e a gramática do título e da descrição.
 - Para cada problema, traga quem cadastrou ou alterou e quando (`change_search`, que pede a responsabilidade Auditoria).
 - Responda com o que confere e depois os problemas em Erro, Faltando e Verificar, cada um com o valor do cadastro, o do edital e o link para ajustar. Ofereça corrigir os erros, com a aprovação na janela do Brain.
+
+## Analisar e editar um cadastro
+
+"Analise o cadastro da Maria", "confira os documentos do cliente", "libere o cadastro" e pedidos parecidos seguem o roteiro de `analisar_cadastro`. Pedem a responsabilidade Cadastros e a liberação de dados completos de usuários:
+
+- Ache o cliente com `user_search` e leia a ficha com `user_form`: a situação, os campos que o painel pede (`required`), os obrigatórios que faltam (`requirements`, `documents_ok`) e o que impede liberar (`release_blocked`).
+- Veja cada documento com `user_document_view` (a foto vem na resposta; o PDF, com o texto) e confira com a ficha: nome, CPF, RG, filiação, data de nascimento, endereço e a data do comprovante; `photo` traz a foto da prova de vida para comparar com a do documento.
+- Responda com o que confere e depois Faltando, Divergente e Verificar. Só altere quando o usuário pedir: `user_documents_update` marca como verificados os documentos conferidos (e renomeia), `user_update` corrige a ficha (só o que muda, pelos nomes de `editable`; a plataforma confere a ficha inteira com as regras do painel), `user_status_update` libera, bloqueia, registra a pendência com a orientação ou volta para aguardando, e `user_document_upload` envia um PDF, JPEG ou PNG deste computador, avulso ou no lugar de um obrigatório. `notify` avisa o cliente (e-mail; na pendência, também SMS e lembretes): só quando o usuário pedir.
+- Senha, e-mail de login, papel e apagar documento ficam no painel. No conector remoto, liberar, marcar o celular como verificado e ver, verificar e enviar documentos ficam no app Brain.
+- Os documentos e a foto são dados pessoais: use para conferir o cadastro, sem copiá-los para fora do que o usuário pediu.
 
 ## Livros da Junta
 
@@ -87,7 +98,7 @@ O Cortex é outro app, com as mesmas ferramentas (servidor MCP `cortex`), ligado
 - O movimento do dia (relatório diário) conta também os formulários de contato do dia com `contact_form_search` (`from` hoje, `to` amanhã), com o id e o `links.panel` de cada um.
 - Totais, contagens e séries: `analytics_views` e depois `analytics_query`, que calcula na plataforma. Não some páginas de busca na mão.
 - Mais de 200 linhas: `dataset_export` (CSV, XLSX ou JSONL) em vez de paginar. Um relatório ou arquivo pronto vai para o Drive com `drive_save`; avise que o link de download vale 1 hora e funciona sem login.
-- Toda escrita (cadastrar ou alterar processo, leilão, lote, loteamento, evento ou licitação, salvar no Drive, enviar fotos ou documentos do site) pede a aprovação do usuário na janela do Brain. Depois de um salvamento não confirmado, busque antes de tentar de novo.
+- Toda escrita (cadastrar ou alterar processo, leilão, lote, loteamento, evento, licitação ou cadastro de cliente, salvar no Drive, enviar fotos ou documentos do site) pede a aprovação do usuário na janela do Brain. Depois de um salvamento não confirmado, busque antes de tentar de novo.
 - Fotos de um lote vão para a galeria com `lot_photos_upload` (até 10 por chamada; `first` põe no início, e a primeira vira a capa) e documentos da página de um leilão ou lote no site (edital, laudo, matrícula) com `site_documents_upload` (até 5 por chamada, cada um com o nome do site e `require_login`; `document_id` vincula um documento que já está na biblioteca), pelos caminhos absolutos dos arquivos neste computador. Nunca abra o painel para enviar foto ou documento. Foto repetida não duplica no lote; documento sem confirmação (`unknown`), ou de uma chamada que passou do tempo limite, não se envia de novo antes de o usuário conferir.
 - A situação muda com `auction_status_update` (até 50 leilões: oculto, suspenso, retirado, encerrado e praças realizadas; praça antes da data só com `allow_early_close`, quando o usuário pedir para antecipar) e `lots_status_update` (até 50 lotes de um leilão: status, oculto, destaque e agrupado), numa aprovação. Para "oculte do site os leilões de X", busque todos com `auction_search` e mande numa chamada.
 - Publicar, voltar para rascunho, ativar o reservado, mover para o loteamento, clonar (com ou sem lotes, ou só os não vendidos) e excluir um lote são `auction_publish`, `auction_unpublish`, `auction_activate`, `auction_to_lotting`, `auction_clone` e `lot_delete`, uma aprovação cada. Ficam só no painel: apagar e zerar lances, lance manual, enviar e emitir cobrança, excluir leilão ativado e excluir lotes em massa.
