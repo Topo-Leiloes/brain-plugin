@@ -48,6 +48,7 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 | `documentos` | Editais, matrículas, avaliações e fotos, com download |
 | `livros_da_junta` | Diário de Leilão, Livro de Conta Corrente e livro talão de um leiloeiro no período |
 | `gerar_documento` | Auto, auto negativo, nota de venda ou outro documento de um lote, ou documentos de um processo, pelos modelos do painel |
+| `editar_modelo` | Modelo de documento do painel baixado, editado mantendo as variáveis e trocado com aprovação |
 | `cadastrar_processo` | Processo a partir da página aberta, de um PDF ou de um texto |
 | `lotear` | Lotes de um loteamento a partir de planilha, documento ou página |
 | `agenda_da_semana` | Pregões e eventos dos próximos 7 dias |
@@ -94,6 +95,15 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 - Antes de uma nota de venda, diga o número que ela vai ter (`invoice`): quando o leiloeiro numera automático e o lote ainda não tem número, a nota cria o próximo, que não volta e entra nos livros da Junta.
 - Num processo, leia `process_document_form` e gere com `process_document_generate`: os modelos com `needs_lot` pedem `lot_id`, e os que usam destinatários saem um por destinatário. Destinatário novo se cadastra no app.
 - Com `pdf`, o documento sai também em PDF. Baixe com `document_download` pelo `catalog_id`.
+
+## Editar um modelo de documento
+
+"Mude o texto da nota de venda PF", "acrescente o CPF do arrematante no auto" e pedidos parecidos seguem o roteiro de `editar_modelo`, no app Brain:
+
+- Ache o modelo com `document_template_search` e baixe com `document_template_download`, que traz o caminho do `.docx`, a `revision` e as variáveis do arquivo.
+- Edite uma cópia mudando só o que foi pedido. Cada variável fica inteira, com o mesmo nome; as que o gerador preenche estão na tela Variáveis do painel (Modelos docs), e as do próprio modelo continuam valendo.
+- Troque com `document_template_replace` (o `path` editado e a `revision` do download). A plataforma recusa o que o Word ou o gerador não usam, dizendo por quê, e o modelo que mudou depois do download (baixe de novo). O usuário aprova na janela do Brain vendo as variáveis que ficam, saem e entram.
+- O arquivo anterior fica como versão: `document_template_get` lista as versões, e `document_template_replace` com `version_id` volta a uma delas. No conector remoto só a leitura existe.
 
 ## Brain e Cortex juntos
 
