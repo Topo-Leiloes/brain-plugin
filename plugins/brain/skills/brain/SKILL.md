@@ -47,6 +47,7 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 | `movimento_do_dia` | Vendas, propostas, habilitações, cadastros e formulários de contato de um dia |
 | `documentos` | Editais, matrículas, avaliações e fotos, com download |
 | `livros_da_junta` | Diário de Leilão, Livro de Conta Corrente e livro talão de um leiloeiro no período |
+| `gerar_documento` | Auto, auto negativo, nota de venda ou outro documento de um lote, ou documentos de um processo, pelos modelos do painel |
 | `cadastrar_processo` | Processo a partir da página aberta, de um PDF ou de um texto |
 | `lotear` | Lotes de um loteamento a partir de planilha, documento ou página |
 | `agenda_da_semana` | Pregões e eventos dos próximos 7 dias |
@@ -83,6 +84,16 @@ O Brain traz pedidos já escritos para as tarefas mais comuns. No Claude Code ap
 - As cópias das notas vêm só do talão, nunca de `document_download` nota a nota: as de lote ou leilão excluído não baixam por ele.
 - Resuma com `invoice_search` (notas emitidas e canceladas no período, com o motivo e os totais; com `auctioneer_ids`, por matrícula, pelo `auction.auctioneer_id`, porque cada matrícula numera as próprias notas) e liste onde ficou cada arquivo, com os ids.
 - Avise: o filtro é o cadastro do leiloeiro, não a UF do leilão; o valor líquido é igual ao de venda, porque a plataforma não registra despesas do comitente; nota sem documento ou com o arquivo ausente aparece no `indice.xlsx` do talão.
+
+## Gerar documentos
+
+"Gere o auto de arrematação do lote 12", "a nota de venda do lote", "o edital de intimação do processo" e pedidos parecidos seguem o roteiro de `gerar_documento`:
+
+- Para achar um modelo pelo nome ou pela categoria do painel (nota de venda, autos judicial e extrajudicial, negativo, processo, genérico, contratos, guias de retirada), use `document_template_search`; `generator` diz qual ferramenta o gera.
+- Num lote, leia `lot_document_form` e gere com `lot_document_generate`: `praca` só no negativo e no genérico; o auto e a nota usam a praça do arremate e pedem arrematante com cadastro, o gravado ou `data.buyer_id` entre os `buyers`. `data` muda só o documento, nunca o lote. Para o auto, escolha o modelo cujo `ref` é o `auto_ref` do arrematante.
+- Antes de uma nota de venda, diga o número que ela vai ter (`invoice`): quando o leiloeiro numera automático e o lote ainda não tem número, a nota cria o próximo, que não volta e entra nos livros da Junta.
+- Num processo, leia `process_document_form` e gere com `process_document_generate`: os modelos com `needs_lot` pedem `lot_id`, e os que usam destinatários saem um por destinatário. Destinatário novo se cadastra no app.
+- Com `pdf`, o documento sai também em PDF. Baixe com `document_download` pelo `catalog_id`.
 
 ## Brain e Cortex juntos
 
