@@ -1,0 +1,32 @@
+---
+description: "Um workflow do CPJ (0, 1, 4, 5, 6 ou 7) lido do workflows.json, traduzido para o vocabulário do Brain e salvo como rascunho, com aprovação."
+argument-hint: "<arquivo> <workflow>"
+disable-model-invocation: true
+---
+
+<!-- Gerado do comando pronto cadastrar_workflow_cpj do app Brain. Uma versão nova do plugin substitui este arquivo; mudanças feitas aqui se perdem. -->
+
+Rode o comando pronto **Cadastrar workflow do CPJ** (`cadastrar_workflow_cpj`) do Brain com as ferramentas do servidor MCP `brain` (no Claude Code, `mcp__brain__*`): o app Brain neste computador ou o conector remoto da plataforma, o que estiver conectado. Se nenhuma ferramenta do `brain` aparecer, diga ao usuário para abrir o app Brain e conectar a plataforma, ou para adicionar o conector remoto, e pare.
+
+O que veio depois do comando: $ARGUMENTS
+
+Leia como:
+
+- `{arquivo}` (Arquivo), obrigatório: Caminho do workflows.json do CPJ neste computador.
+- `{workflow}` (Workflow), obrigatório: Número do workflow no CPJ: 0, 1, 4, 5, 6 ou 7.
+
+Se faltar um argumento obrigatório, pergunte antes de começar.
+
+Este comando altera dados na plataforma. Com o app Brain, cada gravação pede a aprovação do usuário na janela do Brain. Pelo conector remoto, ele só funciona num cliente que mostra o formulário de confirmação do MCP (elicitação), e cada gravação é confirmada nesse formulário; sem ele, as ferramentas que gravam não aparecem: diga isso ao usuário e pare.
+
+## Com o app Brain
+
+Quando a ferramenta `brain_status` do servidor `brain` aparece, o Brain é o app neste computador:
+
+Cadastre no Brain, como rascunho, o workflow {workflow} do CPJ, lido do arquivo {arquivo} deste computador. O campo como_ler do arquivo explica o formato; os workflows 5 e 6 vêm como diferenças sobre o 4: leia o 4 e aplique as diferenças. Chame workflow_get sem workflow para o vocabulário e o formato da definição, e workflow_search para ver se o workflow já existe: se existir, abra-o com workflow_get e salve o rascunho dele em vez de criar outro. Traduza assim: cada nó T vira uma etapa (code = ev; os resultados vêm de sit, sem Pendente; obrig vira required, edit vira editable e instr vira instructions). Cada nó D vira uma decisao sobre as condições fechadas: as chaves viram campo ligada ou desligada; (FlagEvento and 1), (and 4) e (and 16) viram marca_modelo revisar, avaliar_reagendamento e avaliar_nao_cumprimento; tipoEvento 4 e 2 viram tipo_evento prazo e audiencia (os outros, verificacao); idFuncaoPessoa e as checagens de coordenador viram coordenador; tarefaOrigem vira origem. As decisões que despacham por IDSituacao viram o next de cada resultado da etapa. Os nós A viram acao (reagendar_prazos, guardar_pessoa, registrar_justificativa, lancar_tarefas ou vincular_processo), ou saem quando só mexem em variáveis internas. Os redirecionamentos ? e fim viram nós fim. O venc tempo|tN|uN|limFatal|semFDS vira deadline: t1 é data_evento, t2 é etapa_anterior e t4 é prazo_interno; u0 são dias e u1 horas; semFDS dá dias_uteis e, sem ele, dias_corridos; limFatal é limit_fatal. O cand 3/1 vira controladoria, e 3/0 e os outros, equipe_do_modelo; as regras pessoa_da_etapa (guardadas pelas chaves chavePessoa* e chaveBack*) vêm antes dessa última. Ficam fora: o robô 102 (chave102*, Call robô 102, result102), as situações do protocolo automatizado e pela API (Protocolo automatizado, Contratar, Erro ao protocolar), a criação de notificação e de andamento (chaves desligadas) e as variáveis internas (versao, idPessoa*, flagStart, debug, _reagendamento*, strJustificativa*). @origem substitui a volta à tarefa de origem. Salve com workflow_save, e eu aprovo na janela do Brain; se a plataforma devolver problems, corrija cada um pelo path e salve de novo. Não publique: workflow_publish só se eu pedir. No fim, liste o que ficou fora e o que não teve tradução exata. A tabela completa de cobertura está na spec 033 da Topo (specs/033-workflows-juridico/spec.md).
+
+## Pelo conector remoto
+
+Sem a ferramenta `brain_status`, o Brain é o conector remoto da plataforma:
+
+Cadastre no Brain, como rascunho, o workflow {workflow} do CPJ, lido do workflows.json do CPJ que eu mandar nesta conversa. O campo como_ler do arquivo explica o formato; os workflows 5 e 6 vêm como diferenças sobre o 4: leia o 4 e aplique as diferenças. Chame workflow_get sem workflow para o vocabulário e o formato da definição, e workflow_search para ver se o workflow já existe: se existir, abra-o com workflow_get e salve o rascunho dele em vez de criar outro. Traduza assim: cada nó T vira uma etapa (code = ev; os resultados vêm de sit, sem Pendente; obrig vira required, edit vira editable e instr vira instructions). Cada nó D vira uma decisao sobre as condições fechadas: as chaves viram campo ligada ou desligada; (FlagEvento and 1), (and 4) e (and 16) viram marca_modelo revisar, avaliar_reagendamento e avaliar_nao_cumprimento; tipoEvento 4 e 2 viram tipo_evento prazo e audiencia (os outros, verificacao); idFuncaoPessoa e as checagens de coordenador viram coordenador; tarefaOrigem vira origem. As decisões que despacham por IDSituacao viram o next de cada resultado da etapa. Os nós A viram acao (reagendar_prazos, guardar_pessoa, registrar_justificativa, lancar_tarefas ou vincular_processo), ou saem quando só mexem em variáveis internas. Os redirecionamentos ? e fim viram nós fim. O venc tempo|tN|uN|limFatal|semFDS vira deadline: t1 é data_evento, t2 é etapa_anterior e t4 é prazo_interno; u0 são dias e u1 horas; semFDS dá dias_uteis e, sem ele, dias_corridos; limFatal é limit_fatal. O cand 3/1 vira controladoria, e 3/0 e os outros, equipe_do_modelo; as regras pessoa_da_etapa (guardadas pelas chaves chavePessoa* e chaveBack*) vêm antes dessa última. Ficam fora: o robô 102 (chave102*, Call robô 102, result102), as situações do protocolo automatizado e pela API (Protocolo automatizado, Contratar, Erro ao protocolar), a criação de notificação e de andamento (chaves desligadas) e as variáveis internas (versao, idPessoa*, flagStart, debug, _reagendamento*, strJustificativa*). @origem substitui a volta à tarefa de origem. Salve com workflow_save, e eu confirmo no formulário que aparece na conversa; se a plataforma devolver problems, corrija cada um pelo path e salve de novo. Não publique: workflow_publish só se eu pedir. No fim, liste o que ficou fora e o que não teve tradução exata. A tabela completa de cobertura está na spec 033 da Topo (specs/033-workflows-juridico/spec.md).
