@@ -46,9 +46,12 @@ O administrador deixa o marketplace e o plugin habilitados para todos nas config
       "autoUpdate": true
     }
   },
+  "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "enabledPlugins": { "brain@topo-leiloes": true }
 }
 ```
+
+`FORCE_AUTOUPDATE_PLUGINS` mantém a atualização do plugin mesmo onde a atualização automática do Claude Code está desligada.
 
 ## Conteúdo
 
